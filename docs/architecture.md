@@ -68,6 +68,31 @@ int8-infer-cのレイヤ構造と、依存のルールをまとめた文書で�
 - `kernel.h`は`nn.c`でインクルードし、`nn.h`には書かない。`nn.h`に書くと、appからも`kernel`が見えてしまうため。
 - テストは例外とし、`kernel`を直接呼んでよい。計算を単体で確かめるため。
 
+### 依存関係の図
+
+矢印は「使う側 → 使われる側」を表します。
+
+```mermaid
+flowchart TD
+    subgraph app_layer["app layer"]
+        main["main"]
+        model["model"]
+    end
+    subgraph middleware_layer["middleware layer"]
+        nn["nn"]
+        kernel["kernel"]
+    end
+    subgraph platform_layer["platform layer"]
+        hal["hal"]
+    end
+
+    main -->|"モデルを選ぶ"| model
+    main -->|"推論を呼ぶ"| nn
+    model -->|"型を使う"| nn
+    nn -->|"計算を呼ぶ"| kernel
+    main ---->|"時間の計測、文字の出力"| hal
+```
+
 ## ディレクトリ構成
 
 ```
