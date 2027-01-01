@@ -60,3 +60,6 @@ CLAUDE.local.md
 # Python
 .venv/
 __pycache__/
+
+# downloaded data
+data/
