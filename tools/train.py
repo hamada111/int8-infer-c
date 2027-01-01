@@ -4,6 +4,7 @@
 """
 
 import os
+from pathlib import Path
 
 # 小さい行列の計算は、スレッドを分けないほうが速い（numpyより先に設定する）
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -12,6 +13,8 @@ import numpy as np
 from sklearn.neural_network import MLPClassifier
 
 from mnist import load_mnist
+
+MODEL_PATH = Path(__file__).resolve().parent.parent / "data" / "model.npz"
 
 
 def normalize(x):
@@ -38,6 +41,13 @@ def main():
     accuracy = np.mean(pred == y_test)
 
     print(f"テストの正解率: {accuracy * 100:.2f}%")
+
+    # 重みを保存する（export_model.pyで使う）
+    np.savez(
+        MODEL_PATH,
+        w1=model.coefs_[0], b1=model.intercepts_[0],
+        w2=model.coefs_[1], b2=model.intercepts_[1],
+    )
 
 
 if __name__ == "__main__":
