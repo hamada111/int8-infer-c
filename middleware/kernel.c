@@ -16,3 +16,25 @@ void kernel_fc(const float *weight, const float *bias,
         out[o] = sum;
     }
 }
+
+void kernel_relu(float *buf, size_t size)
+{
+    for (size_t i = 0; i < size; i++) {
+        if (buf[i] < 0.0f) {
+            buf[i] = 0.0f;
+        }
+    }
+}
+
+size_t kernel_argmax(const float *buf, size_t size)
+{
+    size_t best = 0;    /* 今のところ一番大きい値の「添字」 */
+
+    for (size_t i = 1; i < size; i++) {
+        if (buf[i] > buf[best]) {
+            best = i;
+        }
+    }
+
+    return best;
+}

@@ -53,10 +53,41 @@ static void test_kernel_fc_other_size(void)
     CHECK(out[2] == 16.0f);     /* 5*1 + 6*2 - 1.0 */
 }
 
+static void test_kernel_relu(void)
+{
+    float buf[5] = { -1.5f, 0.0f, 2.5f, -0.25f, -99.0f };
+
+    kernel_relu(buf, 4);
+
+    CHECK(buf[0] == 0.0f);      /* 負の値は0になる */
+    CHECK(buf[1] == 0.0f);
+    CHECK(buf[2] == 2.5f);      /* 正の値はそのまま */
+    CHECK(buf[3] == 0.0f);
+    CHECK(buf[4] == -99.0f);    /* 範囲外に書き込んでいない */
+}
+
+static void test_kernel_argmax(void)
+{
+    const float first[3] = { 9.0f, 1.0f, 2.0f };
+    const float middle[4] = { 1.0f, 3.0f, 8.0f, 5.0f };
+    const float last[3] = { 1.0f, 2.0f, 9.0f };
+    const float negative[3] = { -5.0f, -1.0f, -3.0f };
+    const float same[3] = { 1.0f, 7.0f, 7.0f };
+
+    CHECK(kernel_argmax(first, 3) == 0);
+    CHECK(kernel_argmax(middle, 4) == 2);
+    CHECK(kernel_argmax(last, 3) == 2);
+    CHECK(kernel_argmax(negative, 3) == 1);     /* 全部が負でも選べる */
+    CHECK(kernel_argmax(same, 3) == 1);         /* 同じ値なら先のほう */
+    CHECK(kernel_argmax(first, 1) == 0);        /* 1個だけでも動く */
+}
+
 int main(void)
 {
     test_kernel_fc();
     test_kernel_fc_other_size();
+    test_kernel_relu();
+    test_kernel_argmax();
 
     printf("%d件中 %d件 失敗\n", total, failed);
 
