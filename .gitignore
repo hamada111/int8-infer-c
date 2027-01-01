@@ -53,3 +53,10 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# personal notes
+CLAUDE.local.md
+
+# Python
+.venv/
+__pycache__/
