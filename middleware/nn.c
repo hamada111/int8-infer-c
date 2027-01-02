@@ -17,11 +17,9 @@ int nn_predict(const NnModel *model, const float *in)
 
     kernel_relu(hidden, model->hidden_size);
 
-    /* TODO 3: 2層目の全結合。hidden から out を計算する */
     kernel_fc(model->fc2_weight, model->fc2_bias,
               hidden, model->hidden_size,
               out, model->out_size);
 
-    /* TODO 4: 一番大きい出力の番号を返す */
     return (int)kernel_argmax(out, model->out_size);
 }

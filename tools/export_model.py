@@ -22,10 +22,10 @@ def to_c_order(weight):
 
 
 def c_array(name, values):
-    """numpyの配列を、Cのconst float配列の定義（文字列）にする。"""
+    """numpyの配列を、Cのstatic const float配列の定義（文字列）にする。"""
     values = values.astype(np.float32).reshape(-1)  # 1次元に並べる
     count = len(values)
-    lines = [f"const float {name}[{count}] = {{"]
+    lines = [f"static const float {name}[{count}] = {{"]
     for i in range(0, count, VALUES_PER_LINE):
         row = ", ".join(f"{v:.8e}f" for v in values[i:i + VALUES_PER_LINE])
         lines.append(f"    {row},")
@@ -37,17 +37,31 @@ def make_header(n_in, n_hidden, n_out):
     return f"""{NOTE}#ifndef MNIST_MODEL_H
 #define MNIST_MODEL_H
 
+#include "nn.h"
+
 #define MNIST_IN {n_in}
 #define MNIST_HIDDEN {n_hidden}
 #define MNIST_OUT {n_out}
 
-/* 重みの並びは [出力][入力] */
-extern const float fc1_weight[MNIST_HIDDEN * MNIST_IN];
-extern const float fc1_bias[MNIST_HIDDEN];
-extern const float fc2_weight[MNIST_OUT * MNIST_HIDDEN];
-extern const float fc2_bias[MNIST_OUT];
+/* 学習済みモデル。実体はmnist_model.cにある */
+extern const NnModel mnist_model;
 
 #endif
+"""
+
+
+def make_model():
+    """4つの配列と大きさをまとめた、NnModelの実体の定義を返す。"""
+    return """
+const NnModel mnist_model = {
+    .fc1_weight = fc1_weight,
+    .fc1_bias = fc1_bias,
+    .fc2_weight = fc2_weight,
+    .fc2_bias = fc2_bias,
+    .in_size = MNIST_IN,
+    .hidden_size = MNIST_HIDDEN,
+    .out_size = MNIST_OUT,
+};
 """
 
 
@@ -70,6 +84,7 @@ def main():
         c_array("fc2_bias", b2),
     ]
     source = NOTE + '#include "mnist_model.h"\n\n' + "\n".join(arrays)
+    source += make_model()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / "mnist_model.h").write_text(
