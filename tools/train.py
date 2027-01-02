@@ -42,11 +42,12 @@ def main():
 
     print(f"テストの正解率: {accuracy * 100:.2f}%")
 
-    # 重みを保存する（export_model.pyで使う）
+    # 重みと、テスト画像の予測を保存する（export_*.pyで使う）
     np.savez(
         MODEL_PATH,
         w1=model.coefs_[0], b1=model.intercepts_[0],
         w2=model.coefs_[1], b2=model.intercepts_[1],
+        pred=pred,
     )
 
 
